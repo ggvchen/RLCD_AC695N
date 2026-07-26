@@ -1,0 +1,14 @@
+# SDK build outputs
+sdk/objs/
+sdk/build.log
+sdk/**/*.d
+sdk/**/*.elf
+sdk/**/*.elf.o
+sdk/**/*.bin
+sdk/**/*.fw
+sdk/**/*.ufw
+sdk/**/*.map
+
+# Editor and OS files
+.DS_Store
+.vscode/
