@@ -1,0 +1,149 @@
+name: Build AC695N SDK
+
+on:
+  push:
+    branches: [ main, master ]
+    paths-ignore:
+      - '**.md'
+      - 'doc/**'
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:  # 允许手动触发
+
+env:
+  # 工具链版本
+  TOOLCHAIN_VERSION: 'v1.0'
+  # 编译输出目录
+  BUILD_DIR: sdk
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+
+    - name: Setup build environment
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y \
+          build-essential \
+          clang \
+          lld \
+          make \
+          git \
+          wget \
+          unzip
+
+    - name: Download Jieli pi32v2 toolchain
+      if: ${{ secrets.JIELI_TOOLCHAIN_URL != '' }}
+      run: |
+        echo "Downloading toolchain from secret URL..."
+        mkdir -p /opt/jieli
+        wget -q "${{ secrets.JIELI_TOOLCHAIN_URL }}" -O /tmp/toolchain.zip
+        unzip -q /tmp/toolchain.zip -d /opt/jieli
+        chmod +x -R /opt/jieli
+        echo "TOOLCHAIN_PATH=/opt/jieli/pi32v2/bin" >> $GITHUB_ENV
+
+    - name: Setup toolchain fallback (demo)
+      if: ${{ secrets.JIELI_TOOLCHAIN_URL == '' }}
+      run: |
+        echo "=========================================="
+        echo "⚠️  Jieli toolchain not configured!"
+        echo "=========================================="
+        echo ""
+        echo "To enable compilation, you need to:"
+        echo "1. Download the Jieli pi32v2 toolchain"
+        echo "2. Upload it to a private storage (e.g., GitHub Releases, AWS S3)"
+        echo "3. Add the download URL to repository secret: JIELI_TOOLCHAIN_URL"
+        echo ""
+        echo "Alternative: Use self-hosted runner with toolchain pre-installed"
+        echo "=========================================="
+        echo ""
+        echo "Creating dummy toolchain for workflow demo..."
+        mkdir -p /opt/jieli/pi32v2/bin
+        # 创建占位符脚本用于演示
+        cat > /opt/jieli/pi32v2/bin/clang <<'EOF'
+#!/bin/bash
+echo "Demo: Jieli clang would compile here"
+echo "Arguments: $@"
+exit 0
+EOF
+        chmod +x /opt/jieli/pi32v2/bin/clang
+        ln -sf /opt/jieli/pi32v2/bin/clang /opt/jieli/pi32v2/bin/lto-wrapper
+        ln -sf /opt/jieli/pi32v2/bin/clang /opt/jieli/pi32v2/bin/lto-ar
+        echo "TOOLCHAIN_PATH=/opt/jieli/pi32v2/bin" >> $GITHUB_ENV
+        echo "DEMO_MODE=true" >> $GITHUB_ENV
+
+    - name: Build project
+      run: |
+        cd $BUILD_DIR
+        
+        # 设置环境变量
+        export PATH="${TOOLCHAIN_PATH}:$PATH"
+        
+        # 显示工具链信息
+        echo "=== Toolchain Info ==="
+        which clang || echo "clang not found"
+        
+        # 编译
+        echo "=== Starting Build ==="
+        if [ "${DEMO_MODE:-false}" = "true" ]; then
+          echo "Running in DEMO mode - skipping actual compilation"
+          echo "To enable real builds, configure JIELI_TOOLCHAIN_URL secret"
+        else
+          make clean || true
+          make -j$(nproc) || make
+        fi
+
+    - name: Collect build artifacts
+      if: always()
+      run: |
+        mkdir -p artifacts
+        
+        # 收集编译输出
+        if [ -f "${BUILD_DIR}/cpu/br23/tools/sdk.elf" ]; then
+          cp ${BUILD_DIR}/cpu/br23/tools/sdk.elf artifacts/
+        fi
+        
+        # 收集其他可能的输出文件
+        find ${BUILD_DIR}/cpu/br23/tools -name "*.bin" -exec cp {} artifacts/ \; 2>/dev/null || true
+        find ${BUILD_DIR}/cpu/br23/tools -name "*.ufw" -exec cp {} artifacts/ \; 2>/dev/null || true
+        
+        # 创建构建信息
+        echo "Build Date: $(date)" > artifacts/build_info.txt
+        echo "Git Commit: ${{ github.sha }}" >> artifacts/build_info.txt
+        echo "Git Ref: ${{ github.ref }}" >> artifacts/build_info.txt
+        echo "Runner OS: ${{ runner.os }}" >> artifacts/build_info.txt
+
+    - name: Upload artifacts
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: ac695n-build-${{ github.sha }}
+        path: artifacts/
+        retention-days: 30
+
+  # 可选：发布到 GitHub Releases
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/')
+    
+    steps:
+    - name: Download artifacts
+      uses: actions/download-artifact@v4
+      with:
+        name: ac695n-build-${{ github.sha }}
+        path: artifacts/
+
+    - name: Create Release
+      uses: softprops/action-gh-release@v1
+      with:
+        files: artifacts/*
+        generate_release_notes: true
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
