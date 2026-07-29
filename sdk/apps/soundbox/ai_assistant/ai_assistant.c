@@ -20,6 +20,7 @@
 #include "application/audio_output_dac.h"
 #include "asm/wdt.h"
 #include "asm/audio_adc.h"
+#include "system/os/os_api.h"
 
 /* ADC句柄（在audio_enc.c中定义） */
 extern struct audio_adc_hdl adc_hdl;
@@ -38,10 +39,17 @@ extern struct audio_dac_channel default_dac;
 
 static int ai_timer_handle = 0;
 
+/* BLE 回调运行在 BT 栈上下文，不能直接操作 SPI LCD。
+   将收到的文本暂存，由后台线程负责显示。 */
+static volatile u8 text_pending = 0;
+static char pending_text[256];
+
 static void ai_assistant_on_text(char *text)
 {
     log_info("AI text received: %s\n", text);
-    ai_assistant_ui_show_message(text, 0);
+    strncpy(pending_text, text, sizeof(pending_text) - 1);
+    pending_text[sizeof(pending_text) - 1] = '\0';
+    text_pending = 1;
 }
 
 static void ai_assistant_on_voice(u8 *data, u16 len)
@@ -94,6 +102,7 @@ static void ai_assistant_on_status(u8 status)
 
 static void ai_assistant_on_recv_data(u8 *data, u16 len)
 {
+    log_info("AI recv data: %d bytes, cb=%p\n", len, protocol_parser_input);
     protocol_parser_input(data, len);
 }
 
@@ -106,7 +115,7 @@ static void ai_assistant_timer_handler(void *priv)
 {
     static u8 last_connected = 0;
     u8 connected = bt_data_trans_is_connected() || ble_data_trans_is_connected();
-    
+
     if (connected != last_connected) {
         last_connected = connected;
         if (connected) {
@@ -121,7 +130,7 @@ static void ai_assistant_timer_handler(void *priv)
             protocol_send_event(EVENT_BT_DISCONNECTED, NULL, 0);
         }
     }
-    
+
     if (connected) {
         // ai_assistant_ui_update();  // 临时关闭定时刷新
     }
@@ -324,12 +333,14 @@ static void record_playback_test(void)
     wdt_clear();
 }
 
+static void ai_assistant_bg_thread(void *priv);
+
 void ai_assistant_init(void)
 {
     log_info("ai_assistant_init\n");
     
     sys_key_event_enable();  /* 启用按键事件，防止任务切换时被禁用 */
-    
+
     bt_data_trans_init(ai_assistant_on_recv_data);
     ble_data_trans_set_recv_cb(ai_assistant_on_recv_data);
     protocol_parser_init(ai_assistant_on_text, ai_assistant_on_voice,
@@ -356,6 +367,10 @@ void ai_assistant_init(void)
     }
 #endif
     
+    /* 启动后台线程负责 BLE 消息显示和 UI 刷新，不占用 APP_BT_TASK。
+       优先级设为 1（与 app_core 同级），避免抢占蓝牙协议栈任务。 */
+    os_task_create(ai_assistant_bg_thread, NULL, 1, 4096, 64, "ai_assist");
+
     ai_timer_handle = sys_timer_add(NULL, ai_assistant_timer_handler, AI_ASSISTANT_TIMER_MS);
     
     ai_assistant_ui_set_state(UI_STATE_IDLE);
@@ -373,12 +388,40 @@ void ai_assistant_deinit(void)
     bt_data_trans_deinit();
 }
 
+/* 后台线程：独立运行 AI 助手 UI 刷新和 BLE 文本显示，
+   不再依赖 APP_AI_ASSISTANT_TASK，让 APP_BT_TASK 正常运行蓝牙协议栈。 */
+static void ai_assistant_bg_thread(void *priv)
+{
+    int counter = 0;
+
+    while (1) {
+        /* BLE 回调中暂存的文本消息，在线程中安全显示 */
+        if (text_pending) {
+            text_pending = 0;
+            log_info("AI thread: showing text='%s'\n", pending_text);
+            ai_assistant_ui_show_message(pending_text, 0);
+        }
+
+        /* 每 50ms 读取触控坐标 */
+        counter++;
+        if (counter % 5 == 0) {
+            u16 touch_x = 0, touch_y = 0;
+            int ret = st3269_read_touch(&touch_x, &touch_y);
+            if (ret > 0) {
+                ai_assistant_ui_show_touch(touch_x, touch_y);
+            }
+        }
+
+        os_time_dly(1);  /* ~10ms */
+    }
+}
+
 void ai_assistant_main_loop(void)
 {
     int msg[16];
     int counter = 0;
     while (1) {
-        app_task_get_msg(msg, ARRAY_SIZE(msg), 0);  /* 非阻塞 */
+        app_task_get_msg(msg, ARRAY_SIZE(msg), 1);  /* 直接返回，不阻塞 */
         switch (msg[0]) {
         case APP_MSG_SYS_EVENT: {
             struct sys_event *event = (struct sys_event *)(&msg[1]);
@@ -395,7 +438,6 @@ void ai_assistant_main_loop(void)
                 char key_msg[64];
                 snprintf(key_msg, sizeof(key_msg), "%s v=%d e=%d", name, key->value, key->event);
                 ai_assistant_ui_show_message(key_msg, 0);
-                ai_assistant_ui_update();
                 /* 电源键→扬声器测试，音量+→录音回放测试 */
                 if (key->event == KEY_VOL_UP) {
                     /* record_playback_test disabled */
@@ -412,23 +454,6 @@ void ai_assistant_main_loop(void)
         /* 阻止任务切换：防止系统切到休眠任务导致关机 */
         if (app_task_exitting()) {
             app_curr_task = APP_AI_ASSISTANT_TASK;
-        }
-        /* 每秒更新一次显示 */
-        counter++;
-        if (counter % 100 == 0) {
-            char line[64];
-            snprintf(line, sizeof(line), "T=%d", counter / 100);
-            ai_assistant_ui_show_message(line, 0);
-            ai_assistant_ui_update();
-        }
-        /* 每50ms读取触控坐标 */
-        if (counter % 5 == 0) {
-            u16 touch_x = 0, touch_y = 0;
-            int ret = st3269_read_touch(&touch_x, &touch_y);
-            if (ret > 0) {
-                ai_assistant_ui_show_touch(touch_x, touch_y);
-                ai_assistant_ui_update();
-            }
         }
         os_time_dly(1);  /* ~10ms */
     }

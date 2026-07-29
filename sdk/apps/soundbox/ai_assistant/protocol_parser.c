@@ -15,6 +15,7 @@ static protocol_voice_cb_t voice_cb = NULL;
 static protocol_cmd_cb_t cmd_cb = NULL;
 static protocol_status_cb_t status_cb = NULL;
 
+
 #define BUFFER_SIZE 2048
 static u8 recv_buffer[BUFFER_SIZE];
 static u16 recv_len = 0;
@@ -128,10 +129,13 @@ static void protocol_process_packet(u8 *data, u16 len)
     switch (hdr->type) {
     case MSG_TYPE_TEXT:
         if (text_cb && payload_len > 0) {
-            char text[512];
-            memcpy(text, payload, payload_len);
-            text[payload_len] = '\0';
-            text_cb(text);
+            /* 使用全局缓冲区而非局部数组，避免 BT 栈上下文溢出 */
+            static char text_buf[256];
+            if (payload_len < sizeof(text_buf)) {
+                memcpy(text_buf, payload, payload_len);
+                text_buf[payload_len] = '\0';
+                text_cb(text_buf);
+            }
         }
         break;
         
@@ -164,22 +168,22 @@ static void protocol_process_packet(u8 *data, u16 len)
 int protocol_parser_input(u8 *data, u16 len)
 {
     if (!data || len == 0) return -1;
-    
+
     for (u16 i = 0; i < len; i++) {
         if (recv_len >= BUFFER_SIZE) {
             recv_len = 0;
         }
         recv_buffer[recv_len++] = data[i];
-        
+
         while (recv_len >= sizeof(protocol_header_t)) {
             protocol_header_t *hdr = (protocol_header_t *)recv_buffer;
             u16 total_len = sizeof(protocol_header_t) + hdr->len;
-            
-            if (hdr->magic != PROTOCOL_MAGIC) {
+
+            if (hdr->magic != PROTOCOL_MAGIC || hdr->version != PROTOCOL_VERSION) {
                 memmove(recv_buffer, recv_buffer + 1, --recv_len);
                 continue;
             }
-            
+
             if (recv_len >= total_len) {
                 protocol_process_packet(recv_buffer, total_len);
                 memmove(recv_buffer, recv_buffer + total_len, recv_len - total_len);
@@ -189,6 +193,6 @@ int protocol_parser_input(u8 *data, u16 len)
             }
         }
     }
-    
+
     return 0;
 }

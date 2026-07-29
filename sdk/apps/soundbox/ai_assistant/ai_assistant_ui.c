@@ -371,6 +371,7 @@ void ai_assistant_ui_show_touch(u16 x, u16 y)
     touch_active = 1;
     touch_cx = x;
     touch_cy = y;
+    ai_assistant_ui_update();
 }
 
 #endif
