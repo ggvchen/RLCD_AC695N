@@ -298,7 +298,7 @@ void ai_assistant_ui_deinit(void)
 void ai_assistant_ui_set_state(ui_state_t state)
 {
     current_state = state;
-    // ai_assistant_ui_update();  // 禁止自动刷新
+    ai_assistant_ui_update();
 }
 
 void ai_assistant_ui_show_message(char *text, u8 is_user)
@@ -318,7 +318,7 @@ void ai_assistant_ui_show_message(char *text, u8 is_user)
     message_is_user[line_count] = is_user;
     line_count++;
     
-    // ai_assistant_ui_update();  // 禁止自动刷新
+    ai_assistant_ui_update();
 }
 
 void ai_assistant_ui_clear(void)

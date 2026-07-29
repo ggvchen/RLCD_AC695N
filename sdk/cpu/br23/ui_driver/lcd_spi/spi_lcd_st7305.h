@@ -1,4 +1,4 @@
-#ifndef __SPI_LCD_ST7305_H__
+﻿#ifndef __SPI_LCD_ST7305_H__
 #define __SPI_LCD_ST7305_H__
 
 #include "typedef.h"
@@ -23,6 +23,7 @@ void st7305_refresh_fb(const u8 *lcd_buffer);
 /* 2×4打包格式接口 */
 void st7305_write_pixel(u16 x, u16 y, u8 color);
 void st7305_lcd_fill(u8 pattern);
+void st7305_keep_alive(void);
 void st7305_flush(void);
 
 /* 底层SPI接口 (供UI层直接使用) */

@@ -1,0 +1,47 @@
+﻿<!DOCTYPE html><html lang="zh"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>BLE UART - AC695N</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:#1a1a2e;color:#eee;padding:16px}
+h1{font-size:18px;margin-bottom:12px;color:#7b68ee}
+.card{background:#16213e;border-radius:6px;padding:14px;margin-bottom:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input,button,select{font-size:13px;padding:6px 10px;border-radius:4px;border:1px solid #334;background:#0f3460;color:#eee}
+button{cursor:pointer;background:#533483;border-color:#7b68ee}
+button:hover{background:#7b68ee}
+.log{max-height:200px;overflow-y:auto;font-size:11px;font-family:monospace;background:#0d1b2a;padding:8px;border-radius:4px;white-space:pre-wrap}
+.rx{color:#4fc3f7}.tx{color:#81c784}.info{color:#aaa}.err{color:#ef5350}
+</style></head><body>
+<h1>BLE UART Test</h1>
+<div class="card"><div class="row">
+<input id="flt" placeholder="Name filter" style="width:120px" value="AC695">
+<button id="scan">Scan</button><button id="disc" disabled>Disconnect</button>
+<span id="st">-</span>
+</div></div>
+<div class="card"><div class="row">
+<input id="txt" placeholder="Text to send" style="flex:1;min-width:140px"><button id="sndTxt">Send Text</button>
+</div></div>
+<div class="card"><div class="row">
+<select id="cmd"><option value="01">START_REC</option><option value="02">STOP_REC</option><option value="05">GET_STATUS</option><option value="06">RESET</option></select><button id="sndCmd">Send Cmd</button>
+</div></div>
+<div class="card"><div class="row">
+<input id="hex" placeholder="HEX: AA 01 01..." style="flex:1"><button id="sndHex">Send HEX</button>
+</div></div>
+<div class="log" id="log"></div>
+<script>
+const L=(m,c)=>{const d=new Date().toTimeString().slice(0,8),e=document.getElementById('log');e.innerHTML+=`<span class="${c||'info'}">[${d}] ${m}\n</span>`;e.scrollTop=e.scrollHeight};
+let dev=null,svr=null,rxC=null,txC=null;
+function pkt(t,ph){const p=ph?ph.match(/[0-9a-fA-F]{2}/g).map(b=>parseInt(b,16)):[],l=p.length,b=new Uint8Array(6+l);b[0]=0xAA;b[1]=0x01;b[2]=t;b[3]=0;b[4]=l&0xFF;b[5]=(l>>8)&0xFF;if(l)b.set(new Uint8Array(p),6);return b}
+async function send(b,l){if(!rxC){L('Not connected','err');return}try{const m=20;for(let i=0;i<b.length;i+=m)await rxC.writeValueWithResponse(b.slice(i,i+m));L(l+' OK '+b.length+'B','tx')}catch(e){L('Send fail: '+e,'err')}}
+document.getElementById('scan').onclick=async()=>{try{const o={acceptAllDevices:true,optionalServices:[0xFFE0]};dev=await navigator.bluetooth.requestDevice(o);L('Device: '+(dev.name||'?'),'info');svr=await dev.gatt.connect();
+const svcs=await svr.getPrimaryServices();L('Services: '+svcs.map(s=>'0x'+s.uuid.toString(16).slice(4,8).toUpperCase()).join(', '),'info');
+const s=svcs.find(s=>s.uuid.toString(16).slice(4,8)==='ffe0');if(!s){L('0xFFE0 NOT FOUND!','err');return}
+rxC=await s.getCharacteristic(0xFFE1);txC=await s.getCharacteristic(0xFFE2);
+document.getElementById('st').textContent='Connected';document.getElementById('disc').disabled=false;
+await txC.startNotifications();txC.addEventListener('characteristicvaluechanged',e=>{const d=new Uint8Array(e.target.value.buffer);L('RX '+d.length+'B: '+Array.from(d).map(b=>b.toString(16).padStart(2,'0')).join(' '),'rx')});
+L('Ready','info');dev.addEventListener('gattserverdisconnected',()=>{L('Disconnected','err');document.getElementById('st').textContent='-';document.getElementById('disc').disabled=true;rxC=txC=svr=null})}catch(e){L('Error: '+e,'err')}};
+document.getElementById('disc').onclick=async()=>{if(dev&&dev.gatt.connected)await dev.gatt.disconnect()};
+document.getElementById('sndTxt').onclick=async()=>{const t=document.getElementById('txt').value;if(!t)return;const h=Array.from(new TextEncoder().encode(t)).map(b=>b.toString(16).padStart(2,'0')).join(' ');await send(pkt(0x01,h),'TEXT: '+t.slice(0,20))};
+document.getElementById('sndCmd').onclick=async()=>{const c=document.getElementById('cmd').value;await send(pkt(0x04,c),'CMD '+c)};
+document.getElementById('sndHex').onclick=async()=>{const h=document.getElementById('hex').value.trim();if(!h)return;const b=h.match(/[0-9a-fA-F]{2}/g);if(!b){L('Bad HEX','err');return};await send(new Uint8Array(b.map(x=>parseInt(x,16))),'HEX')};
+L('Ready - click Scan','info');
+</script></body></html>

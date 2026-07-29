@@ -1,4 +1,4 @@
-
+﻿
 # make 编译并下载
 # make VERBOSE=1 显示编译详细过程
 # make clean 清除编译临时文件
@@ -370,6 +370,7 @@ c_SRC_FILES := \
 	apps/soundbox/ai_assistant/bt_data_trans.c \
 	apps/soundbox/ai_assistant/protocol_parser.c \
 	apps/soundbox/ai_assistant/voice_assistant.c \
+	apps/soundbox/ai_assistant/ble_data_trans.c \
 	apps/soundbox/board/br23/board_ac6083a/board_ac6083a.c \
 	apps/soundbox/board/br23/board_ac6083a/key_table/adkey_table.c \
 	apps/soundbox/board/br23/board_ac6083a/key_table/iokey_table.c \

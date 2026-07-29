@@ -1,4 +1,4 @@
-#ifndef CONFIG_BOARD_AC6956C_ST7305_CFG_H
+﻿#ifndef CONFIG_BOARD_AC6956C_ST7305_CFG_H
 #define CONFIG_BOARD_AC6956C_ST7305_CFG_H
 
 #ifdef CONFIG_BOARD_AC6956C_ST7305
@@ -360,7 +360,7 @@
 //*********************************************************************************//
 #define TCFG_LOWPOWER_POWER_SEL				PWR_LDO15
 #define TCFG_LOWPOWER_BTOSC_DISABLE			0
-#define TCFG_LOWPOWER_LOWPOWER_SEL			SLEEP_EN
+#define TCFG_LOWPOWER_LOWPOWER_SEL			0  /* disable sleep to keep ST7305 alive */
 #define TCFG_LOWPOWER_VDDIOM_LEVEL			VDDIOM_VOL_34V
 #define TCFG_LOWPOWER_VDDIOW_LEVEL			VDDIOW_VOL_28V
 
@@ -442,7 +442,7 @@
 //                                  蓝牙配置                                       //
 //*********************************************************************************//
 #define TCFG_USER_TWS_ENABLE                0
-#define TCFG_USER_BLE_ENABLE                0
+#define TCFG_USER_BLE_ENABLE                1
 #define TCFG_USER_BT_CLASSIC_ENABLE         1
 #define TCFG_BT_SUPPORT_AAC                 0
 #define TCFG_USER_EMITTER_ENABLE            0

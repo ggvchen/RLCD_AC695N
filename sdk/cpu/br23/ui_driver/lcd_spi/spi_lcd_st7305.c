@@ -1,4 +1,4 @@
-/**
+﻿/**
  * ST7305 LCD Driver - 硬件SPI2版本
  * PB9=CLK, PB10=DO (SPI2 A组), PA10=RS, PC2=CS, PB11=RST
  * SPI Mode 0, 2MHz
@@ -179,6 +179,12 @@ void st7305_write_pixel(u16 x, u16 y, u8 color)
 void st7305_lcd_fill(u8 pattern) { memset(s_buf, pattern, ST7305_BUF_SIZE); }
 
 void st7305_clear(u8 color) { st7305_lcd_fill(color ? 0xFF : 0x00); st7305_flush(); }
+
+/* Lightweight keep-alive: prevent ST7305 from auto-sleeping */
+void st7305_keep_alive(void)
+{
+    write_cmd(0x38);  /* Idle Mode OFF */
+}
 
 void st7305_flush(void)
 {

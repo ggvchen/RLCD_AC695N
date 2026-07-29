@@ -2,6 +2,7 @@
 #include "ai_assistant.h"
 #include "bt_data_trans.h"
 #include "protocol_parser.h"
+#include "ble_data_trans.h"
 #include "ai_assistant_ui.h"
 #include "voice_assistant.h"
 #include "string.h"
@@ -104,19 +105,19 @@ static void ai_assistant_on_voice_data(u8 *data, u16 len)
 static void ai_assistant_timer_handler(void *priv)
 {
     static u8 last_connected = 0;
-    u8 connected = bt_data_trans_is_connected();
+    u8 connected = bt_data_trans_is_connected() || ble_data_trans_is_connected();
     
     if (connected != last_connected) {
         last_connected = connected;
         if (connected) {
             log_info("Bluetooth connected\n");
             ai_assistant_ui_set_state(UI_STATE_CONNECTED);
-            ai_assistant_ui_show_message("蓝牙已连接", 0);
+            ai_assistant_ui_show_message("BLE connected", 0);
             protocol_send_event(EVENT_BT_CONNECTED, NULL, 0);
         } else {
             log_info("Bluetooth disconnected\n");
             ai_assistant_ui_set_state(UI_STATE_IDLE);
-            ai_assistant_ui_show_message("蓝牙已断开", 0);
+            ai_assistant_ui_show_message("BLE disconnected", 0);
             protocol_send_event(EVENT_BT_DISCONNECTED, NULL, 0);
         }
     }
@@ -330,6 +331,7 @@ void ai_assistant_init(void)
     sys_key_event_enable();  /* 启用按键事件，防止任务切换时被禁用 */
     
     bt_data_trans_init(ai_assistant_on_recv_data);
+    ble_data_trans_set_recv_cb(ai_assistant_on_recv_data);
     protocol_parser_init(ai_assistant_on_text, ai_assistant_on_voice,
                         ai_assistant_on_cmd, ai_assistant_on_status);
     ai_assistant_ui_init();
@@ -396,9 +398,9 @@ void ai_assistant_main_loop(void)
                 ai_assistant_ui_update();
                 /* 电源键→扬声器测试，音量+→录音回放测试 */
                 if (key->event == KEY_VOL_UP) {
-                    record_playback_test();
+                    /* record_playback_test disabled */
                 } else {
-                    speaker_test();
+                    /* speaker_test disabled */
                 }
             }
             app_common_key_msg_deal(event);

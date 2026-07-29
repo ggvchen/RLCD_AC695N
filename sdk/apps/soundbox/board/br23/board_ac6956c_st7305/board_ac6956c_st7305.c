@@ -1,4 +1,4 @@
-/*
+﻿/*
  * AC6956C + ST7305 全反射单色屏 + ST3269 触控
  * 板级初始化文件
  */
@@ -531,6 +531,8 @@ void board_set_soft_poweroff(void)
     /* dac_power_off(); */
 
     /* 先启用唤醒 */
+    /* Re-configure PB1 wakeup explicitly before power-off */
+    power_wakeup_set_wakeup_io(1, &port0);
     key_wakeup_enable();
 
     /* 显式设置 PB1 为数字输入（die=1），确保唤醒模块能检测到下降沿。
@@ -594,7 +596,9 @@ void sleep_enter_callback(u8  step)
         APP_IO_DEBUG_0(A, 6);
         dac_sniff_power_off();
     } else {
-        key_wakeup_enable();
+        /* Re-configure PB1 wakeup explicitly before power-off */
+    power_wakeup_set_wakeup_io(1, &port0);
+    key_wakeup_enable();
         gpio_set_pull_up(IO_PORTA_03, 0);
         gpio_set_pull_down(IO_PORTA_03, 0);
         gpio_set_direction(IO_PORTA_03, 1);

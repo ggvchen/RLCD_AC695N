@@ -1,0 +1,188 @@
+===== PAGE 1 =====
+AC695N soundbox sdk
+版本信息 V2.0
+版权所有 2020 杰理科技有限公司未经许可，禁止转载
+===== PAGE 2 =====
+AC695N All information provided in this document is subject to legal disclaimers © JL.V. 2020. All rights reserved.
+User manual 2of12
+SDK 等级说明................................................................................................................................................... 3
+AC695N_soundbox_sdk_release_3.0.5............................................................................................................. 4
+AC695N_soundbox_sdk_release_3.0.4............................................................................................................. 5
+AC695N_soundbox_sdk_release_3.0.3............................................................................................................. 6
+AC695N_soundbox_sdk_release_3.0.2............................................................................................................. 7
+AC695N_soundbox_sdk_release_3.0.0............................................................................................................. 9
+AC695N_soundbox_sdk_release_2.0.0........................................................................................................... 10
+AC695N_soundbox_sdk_release_1.0.0........................................................................................................... 11
+===== PAGE 3 =====
+AC695N All information provided in this document is subject to legal disclaimers © JL.V. 2020. All rights reserved.
+User manual 3of12
+SDK 等级说明
+A 类：问题修复， 客户必须修复
+B 类：性能优化， 客户可选修复
+C 类：功能增加， 客户可选择
+===== PAGE 4 =====
+AC695N All information provided in this document is subject to legal disclaimers © JL.V. 2020. All rights reserved.
+User manual 4of12
+AC695N_soundbox_sdk_release_3.0.5
+版本等级：B 类
+发布时间：2021 年 10 月 22 日
+发布版本：AC695N_soundbox_sdk_3.0.5
+发布说明：
+1、添加 DNS 功能
+2、添加芯片兼容性及不开机补丁
+工具版本：
+1、烧写器：V2.25.3
+2、一拖八：V3.1.1
+3、测试盒：V1.2.5
+4、EQ 工具：V3.1.7（新的 EQ 工具是 EffTool，版本 0.1.4）
+5、配置工具：V1.0.29
+6、Fw 编辑工具：V2.0.48
+7、工具链 2.4.2
+8、effectTool 音效配置工具 0.1.4
+===== PAGE 5 =====
+AC695N All information provided in this document is subject to legal disclaimers © JL.V. 2020. All rights reserved.
+User manual 5of12
+AC695N_soundbox_sdk_release_3.0.4
+版本等级：B 类
+发布时间：2021 年 08 月 19 日
+发布版本：AC695N_soundbox_sdk_3.0.4
+发布说明：
+3、优化 D 版芯片抗干扰
+4、修复省电容 mic 没有声音问题
+5、修复蓝牙收到 3M 包引起的数据溢出， 导致系统异常的问题
+6、添加不开机补丁
+7、支持涂鸦
+工具版本：
+2、烧写器：V2.24.9
+2、一拖八：V3.0.40
+3、测试盒：V1.2.4.h
+4、EQ 工具：V3.1.7（新的 EQ 工具是 EffTool，版本 0.0.8）
+5、配置工具：V1.0.25
+6、Fw 编辑工具：V2.0.43
+7、工具链 2.4.2
+8、effectTool 音效配置工具 0.0.8
+===== PAGE 6 =====
+AC695N All information provided in this document is subject to legal disclaimers © JL.V. 2020. All rights reserved.
+User manual 6of12
+AC695N_soundbox_sdk_release_3.0.3
+版本等级：A 类
+发布时间：2021 年 07 月 29 日
+发布版本：AC695N_soundbox_sdk_3.0.3
+发布说明：
+8、D 版芯片兼容
+9、修复省电容 mic 预收敛过程有可能误改收敛值，从而有可能导致 mic 出声慢的问题。
+工具版本：
+3、烧写器：V2.24.6
+2、一拖八：V3.0.39
+3、测试盒：V1.2.3
+4、EQ 工具：V3.1.7（新的 EQ 工具是 EffTool，版本 0.0.8）
+5、配置工具：V1.0.25
+6、Fw 编辑工具：V2.0.43
+7、工具链 2.4.2
+8、effectTool 音效配置工具 0.0.8
+===== PAGE 7 =====
+AC695N All information provided in this document is subject to legal disclaimers © JL.V. 2020. All rights reserved.
+User manual 7of12
+AC695N_soundbox_sdk_release_3.0.2
+版本等级：B 类
+发布时间：2021 年 07 月 16 日
+发布版本：AC695N_soundbox_sdk_3.0.2
+发布说明：
+10、优化混响效果
+11、修复问题
+工具版本：
+4、烧写器：V2.23.7
+2、一拖八：V3.0.32
+3、测试盒：V1.2.3
+4、EQ 工具：V3.1.7（新的 EQ 工具是 EffTool，版本 0.0.8）
+5、配置工具：V1.0.25
+6、Fw 编辑工具：V2.0.43
+7、工具链 2.4.2
+8、effectTool 音效配置工具 0.0.8
+===== PAGE 8 =====
+AC695N All information provided in this document is subject to legal disclaimers © JL.V. 2020. All rights reserved.
+User manual 8of12
+===== PAGE 9 =====
+AC695N All information provided in this document is subject to legal disclaimers © JL.V. 2020. All rights reserved.
+User manual 9of12
+AC695N_soundbox_sdk_release_3.0.0
+版本等级：B 类
+发布时间：2021 年 03 月 15 日
+发布版本：AC695N_soundbox_sdk_3.0.0
+发布说明：
+12、支持 lcd 点阵屏，ui 框架 pc 工具
+13、支持 lcd 点阵屏，代码画界面
+14、修复问题
+工具版本：
+5、烧写器：V2.23.7
+2、一拖八：V3.0.32
+3、测试盒：V1.2.3
+4、EQ 工具：V3.1.7（新的 EQ 工具是 EffTool，版本 0.0.8）
+5、配置工具：V1.0.25
+6、Fw 编辑工具：V2.0.43
+7、工具链 2.4.2
+8、effectTool 音效配置工具 0.0.8
+===== PAGE 10 =====
+AC695N All information provided in this document is subject to legal disclaimers © JL.V. 2020. All rights reserved.
+User manual 10of12
+AC695N_soundbox_sdk_release_2.0.0
+版本等级：B 类
+发布时间：2020 年 12 月 11 日
+发布版本：AC695N_soundbox_sdk_2.0.0
+发布说明：
+15、支持点烟器功能
+16、支持本地播放对箱
+17、支持发射器功能
+18、支持直播声卡功能（支持 app）
+工具版本：
+6、烧写器：V2.23.0
+2、一拖八：V3.0.26
+3、测试盒：V1.2.2.f
+4、EQ 工具：V3.1.7（新的 EQ 工具是 EffTool，版本 0.0.5）
+5、配置工具：V1.0.21
+6、Fw 编辑工具：V2.0.37
+7、工具链 2.3.7
+8、effectTool 音效配置工具 0.0.7
+===== PAGE 11 =====
+AC695N All information provided in this document is subject to legal disclaimers © JL.V. 2020. All rights reserved.
+User manual 11of12
+AC695N_soundbox_sdk_release_1.0.0
+版本等级：B 类
+发布时间：2020 年 10 月 27 日
+发布版本：AC695N_soundbox_sdk_1.0.0
+发布说明：
+1、AC695N_soundbox_sdk 代码架构调整
+2、蓝牙性能优化
+3、混响性能优化
+4、ram 资源优化
+5、效率优化
+支持功能：
+19、支持普通单台蓝牙音箱播歌通话，后台、非后台
+20、支持 u 盘、sd 卡解码各种音频格式
+21、支持录音（MIC、蓝牙音频、蓝牙通话、FM、Linein、及部分情景的混响录音）
+22、支持内置 fm 接收
+23、支持从机
+24、支持音频输入
+25、支持 7 脚数码管
+26、支持 U 盘、sd 卡、测试盒升级
+27、支持 eq
+28、支持混响
+29、支持模拟 RTC
+30、支持蓝牙双模
+31、支持杰理之家 APP（新增支持 FM、RTC 时钟及混响参数可调）
+32、支持纯蓝牙对箱
+33、设备播放支持设备提示可配、支持循环模式为全设备循环可配
+34、支持外挂 flash 挂 fat 文件系统分区、提示音分区、录音分区（录音支持多分区自定义）
+35、支持 ota 升级（单双备份）
+36、支持省晶振（不支持蓝牙、内置 fm）
+===== PAGE 12 =====
+AC695N All information provided in this document is subject to legal disclaimers © JL.V. 2020. All rights reserved.
+User manual 12of12
+工具版本：
+1、烧写器：V2.22.7
+2、一拖八：V3.0.22
+3、测试盒：V1.2.2
+4、EQ 工具：V3.1.7（新的 EQ 工具是 EffTool，版本 0.0.5）
+5、配置工具：V1.0.21
+6、Fw 编辑工具：V2.0.37
+7、工具链 2.3.7

@@ -1,4 +1,4 @@
-
+﻿
 
 #include "system/includes.h"
 #include "media/includes.h"
@@ -21,6 +21,7 @@
 #include "bt_common.h"
 #include "aec_user.h"
 #include "soundbox.h"
+#include "../../ai_assistant/ble_data_trans.h"
 
 #include "math.h"
 #include "spp_user.h"
@@ -1085,6 +1086,8 @@ void  bt_status_init_ok(struct bt_event *bt)
     if (BT_MODE_IS(BT_BQB)) {
         ble_bqb_test_thread_init();
     } else {
+        extern void ble_data_trans_hw_init(void);
+        ble_data_trans_hw_init();  /* init BLE ATT server before advertising */
         bt_ble_init();
     }
 #endif
@@ -1128,6 +1131,8 @@ void bt_status_init_ok_background(struct bt_event *bt)
     if (BT_MODE_IS(BT_BQB)) {
         ble_bqb_test_thread_init();
     } else {
+        extern void ble_data_trans_hw_init(void);
+        ble_data_trans_hw_init();  /* init BLE ATT server before advertising */
         bt_ble_init();
     }
 #endif

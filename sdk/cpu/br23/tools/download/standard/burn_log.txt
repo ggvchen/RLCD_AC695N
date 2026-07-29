@@ -1,0 +1,33 @@
+
+SPI nor flash online.
+Online flash id: eb6014
+Online flash size: 1M
+Erase Falsh Size is 256
+ota.bin: E:/AI/rlcd/RLCD_AC695N/sdk/cpu/br23/tools/download/standard/ota.bin
+--------------------------- OTA UPDATE INFO ---------------------------
+| VM大小 = 0x28000
+| 提示：ota.bin中有未知的升级文件nor_ota.bin（大小=0x35be），忽略
+| 未找到支持的升级方式                               
+-----------------------------------------------------------------------
+--------------------FLASH INFO--------------------
+|  PID : AC695N_soundbox                         |
+|  VID : 0.01                                    |
+|  FLASH_BIN_SIZE : 0xd4000                      |
+|  FLASH_NEED_SIZE : 0xff000                     |
+|  FLASH_REAL_SIZE : 0x100000                    |
+|  VM_REAL_SIZE : 0x28000                        |
+|  VM_START_ADDR : 0xd5000                       |
+|  VM_END_ADDR : 0xfd000                         |
+|  BTIF_RESERVED_START : 0xfe000                 |
+|  BTIF_RESERVED_END : 0xff000                   |
+|  LAVE_SIZE : 0x20000                           |
+|  ENTRY_ADDR : 0x1E00120                        |
+|  ERASE MODE : all                              |
+|  UBOOT VERSION : 2021-01-19 20:42:40           |
+--------------------------------------------------
+正在擦除FLASH[0x1000-0xfff00] ..............................................................[ 成功 ]
+开始下载 ......
+Write sector:212 .211 .210 .209 .208 .
+Write block:12 .11 .10 .9 .8 .7 .6 .5 .4 .3 .2 .1 .0 .
+no license
+下载完毕.
